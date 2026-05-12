@@ -117,10 +117,10 @@ When triggered at end of session ("wrap up", "end of session", "pause this proje
    - **Situation:** one sentence — state when session started
    - **Action:** 2–3 sentences — what happened, what was built or decided
    - **Result:** one sentence — what changed or was accomplished
-2. Draft a suggested Signal — one sentence capturing the single most important thing to carry into the next session
+2. Draft a suggested Signal — one sentence written as a note to future-you: what would you wish you'd remembered? Could be a task, a warning, a method, a hunch — whatever has the most carry.
 3. Present to the human:
    - The Situation / Action / Result draft
-   - "Here's a suggested Signal: [draft]. Edit it or replace it — one sentence, your call."
+   - "Here's a suggested Signal: [draft]. Think of it as a note to future you — edit it or replace it, one sentence, your call."
 4. After the human responds, prepend the complete entry to the Session Log in PROJECT-TRACKER.md using today's date
 
 ---
