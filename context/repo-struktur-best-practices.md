@@ -102,11 +102,11 @@ README.md              was ist das, wie starte ich es
 CLAUDE.md              Regeln für Agenten
 PLAN.md                Orientierung in 30 Sekunden
 docs/
-  decisions/           ADRs, nummeriert, unveraenderlich
+  adr/                 ADRs, nummeriert, unveraenderlich (Matt Pocock-Konvention)
 research/              gefunden, nicht erzeugt. Unveraenderlich.
 reports/               erzeugt. Ergebnisse, die bleiben sollen.
 sessions/              Protokolle: was in einer Session passiert ist. ISO-datiert.
-scratch/               Testlaeufe, Agenten-Wegwerf. Getrackt, nicht gitignored.
+sandbox/               Testlaeufe, Agenten-Wegwerf. Getrackt, nicht gitignored.
 archive/YYYY-MM-DD/    stillgelegt, Originalpfad bleibt erhalten
 ```
 
@@ -126,22 +126,22 @@ assets/                Bilder, Video, Binaerdateien. Nie automatisch verschieben
 | `research/` | Hab ich das gefunden? |
 | `reports/` | Hab ich das erzeugt und will es behalten? |
 | `sessions/` | Ist das ein Protokoll dessen, was passiert ist? |
-| `scratch/` | War das ein Versuch? |
+| `sandbox/` | War das ein Versuch? |
 | `docs/` | Erklärt das, wie man das Projekt benutzt? |
 | `archive/` | Ist das tot? |
 
-`scratch/` ist der wichtigste neue Ordner. Er ist die ehrliche Heimat für Claude-Output, der beim Arbeiten anfällt. Solange es keinen gibt, landet dieser Output in `docs/` und vermischt sich — genau dein Ausgangsproblem.
+`sandbox/` ist der wichtigste neue Ordner. Er ist die ehrliche Heimat für Claude-Output, der beim Arbeiten anfällt. Solange es keinen gibt, landet dieser Output in `docs/` und vermischt sich — genau dein Ausgangsproblem.
 
 ### `sessions/` — der Ordner, den der Entscheidbarkeits-Test erzwingt
 
 Der Test oben zerlegt den ersten Entwurf dieser Struktur. Beispiel aus deinem eigenen Bestand:
 `Klimpel/chats/2026-08-12_pds-inventur-einrichten-und-organisieren.md`
 
-Das ist nicht gefunden (`research/`), nicht als Ergebnis gemeint (`reports/`), kein Versuch (`scratch/`). Ohne eigenen Ordner ist die Datei nicht einsortierbar — und sie ist genau die Sorte Datei, die dein Ausgangsproblem beschreibt. Deshalb `sessions/`: Protokolle, ISO-datiert, nie automatisch archiviert.
+Das ist nicht gefunden (`research/`), nicht als Ergebnis gemeint (`reports/`), kein Versuch (`sandbox/`). Ohne eigenen Ordner ist die Datei nicht einsortierbar — und sie ist genau die Sorte Datei, die dein Ausgangsproblem beschreibt. Deshalb `sessions/`: Protokolle, ISO-datiert, nie automatisch archiviert.
 
-### `scratch/` muss getrackt sein — nicht gitignored
+### `sandbox/` muss getrackt sein — nicht gitignored
 
-Naheliegend wäre, `scratch/` per `.gitignore` auszuschließen. Das bricht zwei deiner Entscheidungen:
+Naheliegend wäre, `sandbox/` per `.gitignore` auszuschließen. Das bricht zwei deiner Entscheidungen:
 
 - **Nr. 6** war: nie löschen, immer nach `archive/`. Ungetrackte Dateien haben keine Historie. Da ist nichts zurückzuholen.
 - **Nr. 10** war: ein Commit, Diff anschauen, ein Befehl macht rückgängig. Ungetrackter Inhalt taucht im Diff nicht auf und wird vom Rückgängigmachen nicht erfasst.
@@ -149,8 +149,8 @@ Naheliegend wäre, `scratch/` per `.gitignore` auszuschließen. Das bricht zwei 
 Und dein Ausgangsproblem war ja gerade, dass guter Output im Müllhaufen landet. Ist der Müllhaufen ungetrackt, ist ein falsch einsortierter Treffer endgültig weg.
 
 **Entscheidung fürs ADR, zwei Möglichkeiten:**
-- **A (empfohlen):** `scratch/` ist getrackt. Der Aufräumer darf dort räumen, alles landet in `archive/`, alles ist im Diff sichtbar und rückholbar.
-- **B:** `scratch/` ist gitignored. Dann hat der Aufräumer dort **keine Befugnis** — er fasst den Ordner nicht an, weil das Sicherheitsnetz dort nicht greift.
+- **A (empfohlen):** `sandbox/` ist getrackt. Der Aufräumer darf dort räumen, alles landet in `archive/`, alles ist im Diff sichtbar und rückholbar.
+- **B:** `sandbox/` ist gitignored. Dann hat der Aufräumer dort **keine Befugnis** — er fasst den Ordner nicht an, weil das Sicherheitsnetz dort nicht greift.
 
 ---
 
@@ -179,7 +179,7 @@ Aus GitHub-Archivierung und ADR-*superseded* abgeleitet:
 ## Nächster Schritt
 
 ADR schreiben mit genau fünf Punkten:
-1. Diese Ordnerstruktur ist kanonisch — inklusive `sessions/` und `scratch/`.
+1. Diese Ordnerstruktur ist kanonisch — inklusive `sessions/` und `sandbox/`.
 2. Verhältnis zu `project-setup`: welcher Skill besitzt die Wahrheit.
 3. Diese Namensregeln gelten.
 4. **Harte Vorbedingung:** Enthält ein Unterordner ein `.git`, ist der Ordner ein Container. Kein `git init`, Abbruch.
