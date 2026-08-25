@@ -13,6 +13,7 @@ Markdown skill files. Plain text. No build step, no dependencies.
 - `skills/project-handoff/SKILL.md` — creates/updates PROJECT-TRACKER.md, session log, Signal
 - `skills/project-resume/SKILL.md` — orients to current state at session start
 - `README.md` — repo entry point: Problem → Hypothesis → Answer
+- The folder structure these skills scaffold is fixed by `~/.claude/docs/adr/0001-kanonische-repo-struktur.md`. All three skills still deviate from it — they scaffold and read `/context/`, which the ADR retires.
 - `PHILOSOPHY.md` — foundational POV (Thread 1). Pass 1 done; Pass 2 = voice, pending
 
 ---
