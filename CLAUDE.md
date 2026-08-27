@@ -60,6 +60,7 @@ Run before touching any skill or doc:
 - `context/PROJECT-TRACKER.md` — current status, Signal, open threads. Legacy format (see Pre-build checklist); this repo's own skills have moved on to root `PLAN.md`.
 
 **Read only when relevant:**
+- `reports/transferable-learnings.md` — what this project taught about work in general. Canonical location; other repos cite it as `project-scaffold#N` and never copy it.
 - `PHILOSOPHY.md` — the foundational POV; the four content threads derive from it
 
 ---
