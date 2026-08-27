@@ -15,7 +15,7 @@ Governing decision: `~/.claude/docs/adr/0001-kanonische-repo-struktur.md` — on
 <!-- Human decisions/actions. Persistent; DELETE each line the moment it's decided/done. -->
 - PHILOSOPHY.md Pass 2 — bring voice: texture in the anchor story, heat in the opposition, self-implication throughout, find the one line too strong to keep. Pass-2 voice work is the human's, not the AI's.
 - Retire `context/PROJECT-TRACKER.md` once its Signal has been carried over. The Signal is yours to move.
-- Push to `github.com/Tvk-sd/Project-SCAFFOLD`. `origin/main` is 4 commits behind; PHILOSOPHY.md, CLAUDE.md and the Substack draft have never left this machine. PHILOSOPHY.md was being held back until Pass 2 — the rest was not, and is unpushed by accident.
+- Publish `PHILOSOPHY.md` and `reports/substack-draft-the-re-entry-tax.md` when they are ready. The remote is **public**, so both are gitignored and held back; their history is on the local-only branch `local-drafts-2026-08-27`. **While ignored they are not version-controlled** — to publish, delete the last two lines of `.gitignore` and commit.
 - Decide: rename skills `project-*` → `scaffolding-*`? (More accurate — they describe the scaffold layer, not projects.) Breaks the `/project-*` commands, so it is a real cost.
 
 ## Open — with AI

@@ -1,0 +1,23 @@
+# Generated artefacts (ADR 0001 §6)
+node_modules/
+__pycache__/
+.DS_Store
+dist/
+build/
+
+# --- Held back from the public remote, on purpose (2026-08-27) ---
+# This repo is PUBLIC. These two are unfinished drafts the human has not
+# chosen to publish. They are ignored so `git add -A` cannot push them by
+# accident — not because they are disposable.
+#
+# Their full history up to 2026-08-27 is preserved on the local-only branch
+#   local-drafts-2026-08-27
+# Restore either with:
+#   git checkout local-drafts-2026-08-27 -- PHILOSOPHY.md
+#
+# TRADE-OFF, stated plainly: while ignored, edits to these files are NOT
+# version-controlled. That is the opposite of ADR 0001 §6 and is accepted
+# only because the remote is public. When PHILOSOPHY.md Pass 2 lands and it
+# is ready to publish, delete these two lines and commit it normally.
+PHILOSOPHY.md
+reports/substack-draft-the-re-entry-tax.md
