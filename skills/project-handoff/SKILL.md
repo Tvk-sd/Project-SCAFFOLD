@@ -1,161 +1,187 @@
 ---
-version: 2.1.0
+version: 3.0.0
 name: project-handoff
-description: Creates or updates /context/PROJECT-TRACKER.md — living project state, session log, and Signal. Moves completed items to CHANGELOG. Triggers: "update tracker", "update handoff", "project state", "handoff update", "milestone reached", "onboard a collaborator", "pause this project", "update project status", "what's the state of this project", "document what's been built", "wrap up this session", "end of session".
+description: Closes a session or milestone — writes the session record to sessions/, refreshes root HANDOFF.md, and hands the Signal to the human to approve. Updates PLAN.md only inside its three sections. Triggers: "update handoff", "project handoff", "milestone reached", "onboard a collaborator", "pause this project", "hand this off", "document what's been built", "wrap up this session", "end of session", "what's the state of this project".
 ---
 
-Detect whether `/context/PROJECT-TRACKER.md` exists in the working directory:
-- **Not found → Create mode:** build a skeleton from available context
-- **Found → Update mode:** read the file, update only what changed, preserve everything else
+## Purpose
 
-Never overwrite sections that haven't changed. Never truncate existing content.
+Close a session so the next one does not pay to re-derive it.
+
+Three artefacts, three different jobs. Keeping them apart is this skill's whole discipline:
+
+| File | Job | Lifecycle |
+|---|---|---|
+| `PLAN.md` (root) | orientation in 30 seconds | shrinks and shifts — never accumulates |
+| `HANDOFF.md` (root) | formal milestone handoff — the current technical state | **replaced** at each milestone |
+| `sessions/YYYY-MM-DD-<slug>.md` | what happened in one session | append-only, one file per session |
+
+The history lives in `sessions/` and in git. That is what lets `HANDOFF.md` be replaced instead of grown — the failure mode that killed the v2.x tracker was a state file with no deletion moment, which rotted into a changelog nobody read.
+
+**The human owns the Signal.** This skill drafts it. It never writes it unapproved.
 
 ---
 
-## PROJECT-TRACKER.md template
+## What it does not do
+
+- It does not create `/context/` — retired by ADR 0001 §2b
+- It does not write `PROJECT-TRACKER.md` or `CHANGELOG.md` — git history is the changelog
+- It does not add `[x]` checkboxes or a `Done` section to `PLAN.md`
+- It does not add an "Active task" section to `PLAN.md`
+- It does not decide the Signal
+
+---
+
+## Step 1 — Read the state
+
+```sh
+ls PLAN.md HANDOFF.md sessions/ 2>/dev/null
+git log -10 --format='%ad %s' --date=short 2>/dev/null
+```
+
+Resolve in this order. The legacy case is checked **before** the missing-PLAN case — a project on the old convention has no `PLAN.md` by definition, so checking for it first would lock exactly those projects out.
+
+1. **Legacy `context/PROJECT-TRACKER.md` exists** → do not write to it, ever. Say once: "This project runs on the retired PROJECT-TRACKER convention. I can lift its open items into a root `PLAN.md` and leave the tracker untouched for you to retire yourself — the Signal in it is yours, not mine to move." Migrate only on yes, then continue. On no, continue anyway and write `HANDOFF.md` + the session record; those are independent of `PLAN.md`.
+2. **No `PLAN.md` and no legacy tracker** → say: "No PLAN.md found. Run /project-setup first." Stop.
+3. **`PLAN.md` exists** → continue.
+
+Never skip Steps 4 and 5 because `PLAN.md` is missing. The session record and `HANDOFF.md` are the parts that carry; `PLAN.md` is the part that can be rebuilt.
+
+Read `PLAN.md`. Use git log for what actually changed — not the conversation alone. The conversation remembers intentions; git remembers what landed.
+
+---
+
+## Step 2 — Draft the session record
+
+Draft, do not write yet.
+
+**Situation** — one sentence: the state when the session started.
+**Action** — 2–3 sentences: what happened, what was built or decided.
+**Result** — one sentence: what changed.
+
+Then draft the **Signal**: one sentence, written as a note to future-you. What would you wish you had remembered? A task, a warning, a method, a hunch — whatever has the most carry.
+
+The Signal is not a summary. A summary of the session is already in Situation / Action / Result. The Signal is the one thing that would otherwise be lost.
+
+---
+
+## Step 3 — Hand the Signal over
+
+Present to the human:
+
+```
+**Situation:** [draft]
+**Action:** [draft]
+**Result:** [draft]
+
+**Suggested Signal:** [draft]
+```
+
+Then ask, once:
+
+> "Think of the Signal as a note to future you — edit it, replace it, or keep it. One sentence, your call."
+
+**Wait.** Do not write any file before the human answers. Co-ownership is the point: the AI drafts, the human decides. A Signal the human did not choose is a summary wearing a Signal's name.
+
+---
+
+## Step 4 — Write the session record
+
+Write `sessions/YYYY-MM-DD-<slug>.md` — ISO date first, lowercase, hyphens (ADR 0001 §4). The slug names the session's subject, e.g. `2026-08-27-handoff-skill-rewrite.md`.
 
 ```markdown
-# [Project name] — Tracker
-**Status:** Planning | In Progress | Shipped | Paused
-**Last updated:** YYYY-MM-DD
+# [Session subject]
+
+Date: YYYY-MM-DD
+
+**Situation:** [one sentence]
+**Action:** [2–3 sentences]
+**Result:** [one sentence]
+**Signal:** [the human's approved sentence, verbatim]
+```
+
+One file per session. Never append to yesterday's. If a file for today already exists, add a suffix: `-2`.
 
 ---
 
-## How Claude should update this tracker
+## Step 5 — Replace HANDOFF.md
 
-<!-- These rules apply during regular project sessions, not during the project-handoff skill execution itself. -->
+Write root `HANDOFF.md` fresh. It describes the state **now** — it is not a log.
 
-Rules that apply in every session — follow automatically, no instruction needed:
+```markdown
+# HANDOFF
 
-1. **On task complete** → mark `[x]`, move item to `### Done` within the same stage block
-2. **Ad-hoc tasks** → any work done mid-session that was not pre-tracked must be added to `### Done` immediately when shipped — do not leave untracked work out of the record
-3. **Now is empty** → pull the top item from Next into Now
-4. **Stage complete** → collapse the stage block to a one-line summary under `## Completed Stages`
-5. **Done section > 8 items** → oldest items move to `CHANGELOG.md` (append entry, dated, 1–3 sentences)
-6. **Update `Last updated`** at the end of every session that touches the tracker
+Milestone: [what was just reached]
+Date: YYYY-MM-DD
 
----
+## Where this stands
+[3–5 sentences. Enough for someone with no context to know what exists and what works.]
 
-## [Stage name] — Active
+## Signal
+[The human's approved sentence, verbatim.]
 
-### Now
-- [ ] [active focus]
+## What is built
+[Bullets. Only what actually landed — check against git log, not the conversation.]
 
-### Next
-*(empty — pull from Later when Now is clear)*
+## What is not built yet
+[Bullets. The known gaps. Say "nothing known" rather than leaving it blank.]
 
-### Later
-- [ ] [future work]
+## Known traps
+[Anything that would cost the next session an hour. Or: none known.]
 
-### Done
-- [x] [completed item] — YYYY-MM-DD
+## How to pick this up
+[The literal first move: the command to run, the file to read, the decision to make.]
+```
 
----
-
-## Completed Stages
-*(archive collapsed stage summaries here)*
+Replace the file. Do not merge, do not append, do not keep a history section. The history is in `sessions/` and in git — that is exactly why this file is allowed to be short.
 
 ---
 
-## Resume
+## Step 6 — Touch PLAN.md, minimally
 
-**Prompt:** "Resume [Project Name]. Read CLAUDE.md and PROJECT-TRACKER.md."
+Only inside its three sections. Nothing else in that file is this skill's business.
 
-[Key context: production URL, deploy command, Figma reference, environment notes, etc.]
+1. **Open — with me** — anything now waiting on the human, one line each. Delete lines that got decided this session.
+2. **Open — with AI** — the next queued item, or the pointer to the issue tracker.
+3. **Roadmap-lite** — only if the milestone changed what comes next. Never to record what happened.
+
+Never add a section. Never add `[x]`. Finished work disappears from `PLAN.md`; it does not get ticked off.
 
 ---
 
-## Session Log
+## Step 7 — Confirm
 
-<!-- Most recent entry at top. AI writes Situation, Action, Result and suggests Signal. Human owns the Signal. -->
+Report the changes. Do **not** print the files back.
 
-### YYYY-MM-DD
-**Situation:** [One sentence — state when this session started]
-**Action:** [2–3 sentences — what happened, what was built or decided]
-**Result:** [One sentence — what changed or was accomplished]
-**Signal:** [One sentence — the single thing to carry into the next session. Human's call.]
+```
+Session record: sessions/2026-08-27-<slug>.md
+HANDOFF.md:     replaced — milestone "[name]"
+PLAN.md:        [n] line(s) added to Open — with me, [n] removed
+Signal:         [the approved sentence]
 ```
 
 ---
 
-## Create mode
+## Constraints
 
-When no PROJECT-TRACKER.md exists, build the skeleton using whatever context is available:
-
-- **Project name** — from PROJECT-BRIEF.md, PRD.md, CLAUDE.md, or ask
-- **Status** — `Planning` if no code exists, `In Progress` if build has started
-- **How to resume** — derive from current project state; ask if unclear
-- **Now / Next / Later** — derive from PRD open questions, brief, or ask for top priorities
-- **Active tasks** — leave as placeholder if nothing is started yet
-
-If `/context/` folder doesn't exist, create it first.
-
----
-
-## Update mode
-
-When PROJECT-TRACKER.md already exists:
-
-1. Read the current file
-2. Identify what has changed since last update (ask if unclear)
-3. Update only the affected sections:
-   - Status change → update the status field
-   - Task completed → mark `[x]`, move to `### Done` within the same stage block
-   - New work scoped → add to `### Now`, `### Next`, or `### Later` as appropriate
-   - Now is empty → pull top item from Next
-   - Stage complete → collapse to one-line summary under `## Completed Stages`
-4. Update `Last updated` date
-5. Update `Resume` section to reflect current state
-6. Leave everything else untouched
-7. If `### Done` has > 8 items → move oldest to CHANGELOG.md (dated, 1–3 sentence prose entry)
-
-### Session wrap (end of session)
-
-When triggered at end of session ("wrap up", "end of session", "pause this project"):
-
-1. Draft three fields from the conversation:
-   - **Situation:** one sentence — state when session started
-   - **Action:** 2–3 sentences — what happened, what was built or decided
-   - **Result:** one sentence — what changed or was accomplished
-2. Draft a suggested Signal — one sentence written as a note to future-you: what would you wish you'd remembered? Could be a task, a warning, a method, a hunch — whatever has the most carry.
-3. Present to the human:
-   - The Situation / Action / Result draft
-   - "Here's a suggested Signal: [draft]. Think of it as a note to future you — edit it or replace it, one sentence, your call."
-4. After the human responds, prepend the complete entry to the Session Log in PROJECT-TRACKER.md using today's date
-
----
-
-## CHANGELOG sync
-
-When tasks move to Completed, check if Completed (recent) has more than 10 items:
-
-- If yes: take the oldest completed items and append a log entry to `/context/CHANGELOG.md`
-- Format: `## YYYY-MM-DD\n[What was done and why it was done]`
-- Keep it to 1–3 sentences. Plain prose, not a list.
-
-If `/context/CHANGELOG.md` doesn't exist, create it with a header: `# Changelog`
-
----
-
-## File output
-
-Save as `context/PROJECT-TRACKER.md` in the current working directory.
-
-Confirm save with a brief changes summary — what sections were updated and how. Do NOT display the full file. Example format:
-
-```
-Updated: context/PROJECT-TRACKER.md
-- Status: In Progress → Shipped
-- Moved 2 tasks to Done
-- 3 items archived to CHANGELOG.md
-- Resume section updated
-```
+- Never write any file before the human has answered on the Signal.
+- Never paraphrase the approved Signal. Verbatim, everywhere it appears.
+- Never grow `HANDOFF.md`. It is replaced, never appended to.
+- Never add a section, a checkbox, or an active-task block to `PLAN.md`.
+- Never write `PROJECT-TRACKER.md`, `CHANGELOG.md`, or anything under `/context/`.
+- Never claim something is built without a commit behind it. Check git log.
+- Do not print the written files back into the conversation — report a change summary. (See Gotchas.)
 
 ---
 
 ## Gotchas
 
-- **Looping on save:** "Display the full file inline after saving" caused Claude to re-read the embedded automation rules and act on them recursively. Fix: replaced full-file display with a changes summary (what sections changed and how). The automation rules block also carries a comment clarifying it applies during sessions, not during skill execution.
+<!-- Add a line here each time this skill produces the wrong output or misses something important. Fill from real failures, not hypotheses. -->
+
+- **Looping on save (v2.x):** displaying the full file inline after saving made Claude re-read the automation rules embedded in it and act on them recursively. Fix: report a change summary, never the file.
+- **v2.x rotted (Diptychon, 2026-07-12):** `PROJECT-TRACKER.md` served two jobs — changelog and open items — and had no moment where anything was deleted. It became append-only, open decisions became unfindable, and an agent had to reconstruct them. v3.0.0 splits the jobs: history to `sessions/`, current state to a `HANDOFF.md` that is replaced, orientation to `PLAN.md`.
+- **2026-08-27, first run (this repo):** the draft ordered Step 1 as "no `PLAN.md` → stop" ahead of the legacy-tracker branch. A project still on `PROJECT-TRACKER.md` has no `PLAN.md` by definition, so the guard locked out exactly the projects the legacy branch was written for. Order corrected: legacy first, missing-PLAN second. General rule — a precondition that stops the run must be checked *after* the migration path that would satisfy it.
+- **2026-08-27:** v2.1.0 sat in `_deprecated/` while `~/.claude/commands/project-handoff.md` still invoked `Skill: project-handoff`, and the command's own description promised `HANDOFF.md` — an artifact the skill never wrote. The command was dangling. If this skill is ever retired again, retire the command in the same commit.
 
 ---
 

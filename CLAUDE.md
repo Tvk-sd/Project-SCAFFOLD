@@ -9,12 +9,20 @@ Three Claude Code skills — `project-setup`, `project-handoff`, `project-resume
 Markdown skill files. Plain text. No build step, no dependencies.
 
 ## Key files
-- `skills/project-setup/SKILL.md` — scaffolds CLAUDE.md, README, /context/, git init
-- `skills/project-handoff/SKILL.md` — creates/updates PROJECT-TRACKER.md, session log, Signal
-- `skills/project-resume/SKILL.md` — orients to current state at session start
+- `skills/project-setup/SKILL.md` (v3.1.0) — scaffolds CLAUDE.md, README, root PLAN.md, .gitignore, git init
+- `skills/project-resume/SKILL.md` (v3.0.0) — orients at session start; freshness-checks PLAN.md against `docs/adr/` before quoting it
+- `skills/project-handoff/SKILL.md` (v3.0.0) — closes a session or milestone: session record to `sessions/`, replaces root `HANDOFF.md`, drafts the Signal and waits for the human. Touches `PLAN.md` only inside its three sections.
 - `README.md` — repo entry point: Problem → Hypothesis → Answer
-- The folder structure these skills scaffold is fixed by `~/.claude/docs/adr/0001-kanonische-repo-struktur.md`. All three skills still deviate from it — they scaffold and read `/context/`, which the ADR retires.
 - `PHILOSOPHY.md` — foundational POV (Thread 1). Pass 1 done; Pass 2 = voice, pending
+
+## Structure
+Fixed by `~/.claude/docs/adr/0001-kanonische-repo-struktur.md`. Not improvised, not redefined in a skill.
+
+`research/` found · `reports/` produced · `sessions/` what happened · `sandbox/` attempts · `docs/adr/` decisions · `archive/YYYY-MM-DD/` dead (moved, never deleted).
+
+State files, three jobs, no overlap: `PLAN.md` orients in 30 seconds (three sections, no checkboxes, no active-task block) · `HANDOFF.md` is the current technical state, replaced at each milestone · `sessions/` holds the history. Git is the changelog.
+
+The skills in this repo must stay consistent with that ADR. When the ADR changes, `skills/` changes with it — and the copies in `~/.claude/skills/user/` get re-synced, or the running behaviour silently diverges from the source here.
 
 ---
 
@@ -30,7 +38,7 @@ Markdown skill files. Plain text. No build step, no dependencies.
 ## Pre-build checklist
 Run before touching any skill or doc:
 
-1. **State check** — Read `context/PROJECT-TRACKER.md` for current stage, Signal, and open threads.
+1. **State check** — Read `context/PROJECT-TRACKER.md` for current stage, Signal, and open threads. **Legacy:** this repo has no root `PLAN.md` yet, so the retired tracker is still the state file. Migrating it is a human decision — the Signal is the human's.
 2. **Voice check** — PHILOSOPHY.md and any content thread must sound like the human, not the AI. Pass-2 voice work is the human's.
 
 ---
@@ -49,7 +57,7 @@ Run before touching any skill or doc:
 
 ## Key documents
 **Read at session start:**
-- `context/PROJECT-TRACKER.md` — current status, Signal, open threads
+- `context/PROJECT-TRACKER.md` — current status, Signal, open threads. Legacy format (see Pre-build checklist); this repo's own skills have moved on to root `PLAN.md`.
 
 **Read only when relevant:**
 - `PHILOSOPHY.md` — the foundational POV; the four content threads derive from it

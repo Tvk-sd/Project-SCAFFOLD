@@ -29,11 +29,21 @@ Three Claude Code skills that form a complete project lifecycle loop.
 
 | Skill | Trigger | What it does |
 |---|---|---|
-| `project-setup` | `/project-setup` | Scaffolds CLAUDE.md, README, /context/ folder, git init |
-| `project-handoff` | `/project-handoff` | Creates or updates PROJECT-TRACKER.md — session log, Signal, CHANGELOG sync |
-| `project-resume` | `/project-resume` | Orients to current state at session start — reads last Signal, Now/Next queue |
+| `project-setup` | `/project-setup` | Scaffolds CLAUDE.md, README, root PLAN.md, .gitignore, git init |
+| `project-resume` | `/project-resume` | Orients at session start — checks PLAN.md is still true against the newest decision record, then reads it |
+| `project-handoff` | `/project-handoff` | Closes a session or milestone — writes the session record to `sessions/`, replaces `HANDOFF.md`, hands the Signal to the human to approve |
 
-The three skills share a common state surface: `context/PROJECT-TRACKER.md` and `context/CHANGELOG.md`.
+Three files, three jobs, no overlap:
+
+| File | Job | Lifecycle |
+|---|---|---|
+| `PLAN.md` | orientation in 30 seconds | shrinks and shifts — never accumulates |
+| `HANDOFF.md` | current technical state at a milestone | replaced each time |
+| `sessions/YYYY-MM-DD-<slug>.md` | what happened in one session | one file per session |
+
+Git history is the changelog. Decisions close in `docs/adr/`.
+
+Folder structure is fixed by ADR 0001, kept at `~/.claude/docs/adr/0001-kanonische-repo-struktur.md` so it is shared across all repos. Neither skill defines its own structure; both read that one.
 
 ## Workflow
 
@@ -41,6 +51,7 @@ The three skills share a common state surface: `context/PROJECT-TRACKER.md` and 
 /project-setup      ← first session, new project
 /project-resume     ← every session start
 /project-handoff    ← every session end (or at milestones)
+/repo-organiser     ← when the folder drifts from ADR 0001
 ```
 
 ## Install
@@ -53,6 +64,8 @@ Copy any skill folder into `~/.claude/skills/user/` and restart Claude Code.
 ├── project-handoff/SKILL.md
 └── project-resume/SKILL.md
 ```
+
+All three are installed. `/project-handoff` resolves to `project-handoff/SKILL.md` by name — if you move or rename that folder, the `/project-handoff` command stops resolving silently.
 
 ## Scope
 

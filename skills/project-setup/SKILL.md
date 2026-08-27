@@ -1,7 +1,7 @@
 ---
-version: 2.0.0
+version: 3.1.0
 name: project-setup
-description: Scaffolds a new Claude Code project: CLAUDE.md, README.md, /context/ folder with PROJECT-TRACKER.md + CHANGELOG.md, git init. Triggers: "set up a new project", "initialize a project", "new project setup", "project setup", "/project-setup", "start a new project", "scaffold this project", "create a new project".
+description: Scaffolds a new Claude Code project: CLAUDE.md, README.md, root PLAN.md (state hub — Roadmap-lite / open items / active task), .gitignore, git init. Folder structure follows ADR 0001. Triggers: "set up a new project", "initialize a project", "new project setup", "project setup", "/project-setup", "start a new project", "scaffold this project", "create a new project".
 ---
 
 ## Purpose
@@ -14,12 +14,24 @@ It is workflow-agnostic. It does not prescribe how you build, plan, or ship. It 
 
 1. `CLAUDE.md` — project identity: what it is, how to run it, stack, structure, conventions (project root)
 2. `README.md` — human-readable entry point for GitHub and collaborators (project root)
-3. `/context/PROJECT-TRACKER.md` — living state: what is pending, what is next, how to resume
-4. `/context/CHANGELOG.md` — history log: what changed and why
+3. `PLAN.md` — orientation in 30 seconds, at the project root. Three sections: Roadmap-lite, Open — with me, Open — with AI
+4. `.gitignore` — written **before** the first `git add` (ADR 0001 §9)
 5. `git init` + first commit — version control from session one
+
+**Folder structure is not this skill's to define.** It is fixed by
+`~/.claude/docs/adr/0001-kanonische-repo-struktur.md`. Read it; do not reinterpret it.
+The canonical folders are `docs/adr/`, `docs/agents/`, `research/`, `reports/`,
+`sessions/`, `sandbox/`, `archive/`, plus `.scratch/` (reserved, owned by another
+skill collection).
+
+**No folder is created empty.** Per ADR 0001 §2, a folder is created when it gets
+content — never in advance. This skill names the structure in `CLAUDE.md` so the
+next session knows where things go; `repo-organiser` enforces it later.
 
 **What it does not do:**
 
+- It does not create `/context/` — ADR 0001 §2b retires that folder
+- It does not `mkdir` the canonical folders in advance
 - It does not prescribe a build workflow
 - It does not create spec or vision documents (those come from separate tools or manual work)
 - It does not configure CI, deployment, or any external service
@@ -31,7 +43,8 @@ It is workflow-agnostic. It does not prescribe how you build, plan, or ship. It 
 Before asking anything, inspect the current working directory:
 
 - If `CLAUDE.md` exists: say — "CLAUDE.md already exists here. Do you want to **overwrite**, **merge** (I'll read it and add any missing sections), or **cancel**?" Wait for the answer before proceeding.
-- If `/context/PROJECT-TRACKER.md` exists: note it. Write fresh only if overwrite is chosen.
+- If `PLAN.md` exists at the root: note it. Write fresh only if overwrite is chosen.
+- If a legacy `/context/` folder exists: note it, do not touch it. Offer once — "This project predates ADR 0001. Want me to migrate `/context/`? (open items → root `PLAN.md`, found material → `research/`, session notes → `sessions/`, the tracker → `archive/`.)" Migrate only on yes. `repo-organiser` does the same job on a branch with an undo — prefer it for anything larger than one file.
 - If `.git/` exists: skip `git init` in Phase 4 — only add and commit the new files.
 
 ---
@@ -76,7 +89,26 @@ Populate the template below from Phase 1 answers. Show the complete draft to the
 [Tech choices from answer 4, or: TBD — fill in after the first build session]
 
 ## Key files
-[Leave blank for now — fill in once the folder structure is established]
+[Leave blank for now — fill in as files are created]
+
+## Structure
+Fixed by `~/.claude/docs/adr/0001-kanonische-repo-struktur.md`. Not improvised.
+
+| Folder | The one question that puts a file there |
+|---|---|
+| `research/` | Did I find this rather than make it? |
+| `reports/` | Did I make this and want to keep it? |
+| `sessions/` | Is this a record of what happened in a session? |
+| `sandbox/` | Was this an attempt? |
+| `docs/` | Does this explain how to use the project? |
+| `docs/adr/` | Is this a decision? |
+| `archive/YYYY-MM-DD/` | Is this dead? (never delete — move) |
+
+A folder is created when it gets content. No empty folders.
+If a file needs more than one of those questions, the structure is wrong — change the ADR, don't improvise a folder.
+
+### Issue tracker
+See `docs/agents/issue-tracker.md`.
 
 ---
 
@@ -90,7 +122,7 @@ Or: None locked in yet — add constraints here as decisions are made.]
 ## Pre-build checklist
 Run before touching any component:
 
-1. **State check** — Read PROJECT-TRACKER.md to confirm current stage, next task, and open blockers.
+1. **State check** — Read `PLAN.md` (root) to confirm roadmap position, open items, and the active task.
 [Add further checks here as the project establishes its own review or design gates.]
 
 Do not proceed with any component build until all checks are complete.
@@ -111,11 +143,14 @@ Do not proceed with any component build until all checks are complete.
 ---
 
 ## Key documents
-**Read at session start:**
-- `context/PROJECT-TRACKER.md` — current status, next action, open blockers
+**Read at session start, update before closing:**
+- `PLAN.md` (root) — Roadmap-lite · Open — with me · Open — with AI. Three sections, nothing else.
+
+**End of task (mandatory):** record the outcome where it closes — the issue file if this project has an issue tracker, `docs/adr/` for decisions, otherwise the commit message (git history is the changelog). Anything now waiting on the human → one line under `Open — with me`. At a milestone, run `/project-handoff`: it writes the session record to `sessions/` and replaces `HANDOFF.md`.
 
 **Read only when relevant:**
-[Add context docs here as they are created — brief, artdirection, concept, wireframes, etc.]
+[Add docs here as they are created — brief, art direction, concept, wireframes.
+Found material lives in `research/`, produced results in `reports/`, decisions in `docs/adr/`.]
 
 ---
 
@@ -129,68 +164,38 @@ Wait for confirmation. Apply any corrections. Then write `CLAUDE.md`.
 
 ---
 
-## Phase 3 — Generate /context/ files
+## Phase 3 — Generate PLAN.md
 
-Create the `/context/` folder and write both files immediately after `CLAUDE.md` is confirmed. No separate confirmation needed.
+Write root `PLAN.md` immediately after `CLAUDE.md` is confirmed. No separate confirmation needed.
 
-### PROJECT-TRACKER.md
+No other folder is created here. Per ADR 0001 §2 a folder appears when it gets content — `research/`, `reports/`, `sessions/`, `sandbox/` and `docs/adr/` are named in `CLAUDE.md`, not scaffolded empty.
 
-```markdown
-# [Project Name] — Tracker
-**Status:** Planning
-**Last updated:** [today's date]
+**Design rule behind this file:** every state doc needs one reader, one question, one *deletion moment* — an owner-event where entries get removed, not appended. A doc that only grows becomes a changelog nobody reads. Outcomes therefore never accumulate in PLAN.md; they close in issue files, ADRs, or commit messages. (Origin: Diptychon transferable-learnings §24.)
 
----
-
-## How Claude should update this tracker
-
-Rules that apply in every session — follow automatically, no instruction needed:
-
-1. **On task complete** → mark `[x]`, move item to `### Done` within the same stage block
-2. **Ad-hoc tasks** → any work done mid-session that was not pre-tracked must be added to `### Done` immediately when shipped — do not leave untracked work out of the record
-3. **Now is empty** → pull the top item from Next into Now
-4. **Stage complete** → collapse the stage block to a one-line summary under `## Completed Stages`
-5. **Done section > 8 items** → oldest items move to `CHANGELOG.md` (append entry, dated, 1–3 sentences)
-6. **Update `Last updated`** at the end of every session that touches the tracker
-
----
-
-## Stage 1 — Active
-
-### Now
-- [ ] Set up project
-
-### Next
-*(empty — pull from Later when Now is clear)*
-
-### Later
-*(nothing scoped yet)*
-
-### Done
-- [x] Project scaffolded — [today's date]
-
----
-
-## Completed Stages
-*(none yet)*
-
----
-
-## Resume
-
-**Prompt:** "Resume [Project Name]. Read CLAUDE.md and PROJECT-TRACKER.md."
-
-[Add key context here: production URL, deploy command, Figma reference, DNS notes, etc.]
-```
-
-### CHANGELOG.md
+### PLAN.md (project root)
 
 ```markdown
-# Changelog
+# PLAN
 
-## [today's date]
-Project scaffolded. CLAUDE.md, README.md, PROJECT-TRACKER.md, and CHANGELOG.md created.
+## Roadmap-lite
+<!-- 3–5 lines MAX: current bet + sequence — the why before the what.
+     This is the first thing every future session reads. -->
+[Stage sequence, or: TBD — set in the first planning session]
+
+## Open — with me
+<!-- Human decisions/actions. Persistent; DELETE each line the moment it's decided/done.
+     Anything a session leaves waiting on the human lands here — even work done in a worktree. -->
+*(nothing open)*
+
+## Open — with AI
+<!-- Work queue POINTER. If the project has an issue tracker, point at it;
+     otherwise list the next 1–3 tasks here. -->
+Next: [top task, or TBD]
 ```
+
+**Three sections. Nothing else.** No fourth section, no active-task block, no `[x]` anywhere. Finished work *disappears* from this file — it is not ticked off. Git history is the record of what happened.
+
+Working state for the task in progress belongs in the ticket being worked on. Current technical state belongs in `HANDOFF.md` (written by `/project-handoff`). If either one leaks into `PLAN.md`, the file starts accumulating and stops being readable in 30 seconds — which is its only job.
 
 ---
 
@@ -209,7 +214,7 @@ Write a thin README in the project root. No confirmation needed.
 
 ## Docs
 
-Project brief, tracker, and changelog live in [`/context/`](./context/).
+Project state lives in [`PLAN.md`](./PLAN.md). Folder structure follows ADR 0001.
 ```
 
 If answer 7 was "no" (not on GitHub), keep the README even shorter — just the name and how to run it.
@@ -220,13 +225,17 @@ If answer 7 was "no" (not on GitHub), keep the README even shorter — just the 
 
 Show the proposed commit message and ask: **"Ready to commit? I'll run git init and make the first commit."**
 
-Wait for confirmation. Then run:
+Wait for confirmation. Then run, **in this order** (ADR 0001 §9 — never `git add` before `.gitignore` exists):
 
 ```bash
 git init
-git add CLAUDE.md README.md context/PROJECT-TRACKER.md context/CHANGELOG.md
-git commit -m "chore: initial project setup — CLAUDE.md, README, PROJECT-TRACKER, CHANGELOG"
+# .gitignore FIRST. Generated artefacts only:
+printf 'node_modules/\n__pycache__/\n.DS_Store\ndist/\nbuild/\n' > .gitignore
+git add .gitignore CLAUDE.md README.md PLAN.md
+git commit -m "chore: initial project setup — CLAUDE.md, README, PLAN.md"
 ```
+
+`sandbox/` is **tracked, not ignored** (ADR 0001 §6). Untracked files have no history, do not show in a diff, and are not covered by an undo. Only generated artefacts without information value go in `.gitignore`.
 
 If `.git/` already existed, skip `git init`. Add and commit only the files just created.
 
@@ -240,14 +249,17 @@ Output a brief completion block:
 ## Project scaffolded
 
 Created:
-- CLAUDE.md                       project identity, stack, and conventions
-- README.md                       human-readable entry point
-- /context/PROJECT-TRACKER.md     living state document
-- /context/CHANGELOG.md           history log
-- .git/                           version control initialised
+- CLAUDE.md          project identity, stack, and conventions
+- README.md          human-readable entry point
+- PLAN.md            orientation in 30s: Roadmap-lite · Open — with me · Open — with AI
+- .gitignore         generated artefacts only (sandbox/ stays tracked)
+- .git/              version control initialised
+
+Folder structure follows ADR 0001. Folders appear when they get content —
+research/ reports/ sessions/ sandbox/ docs/adr/. Run /repo-organiser to enforce it.
 
 To resume any future session: open Claude Code in this directory.
-CLAUDE.md loads automatically. All other docs are in /context/.
+CLAUDE.md loads automatically.
 ```
 
 Do not suggest a specific next step or tool. The user decides what comes next.
@@ -262,6 +274,11 @@ Do not suggest a specific next step or tool. The user decides what comes next.
 - One git confirmation only — do not ask again per commit.
 - Keep the generated `CLAUDE.md` concise. It is a context loader, not documentation.
 - Do not reference any specific downstream tool, workflow, or skill in the generated files.
+- Never define folder structure here. ADR 0001 is the only source. If a file has no home in it, say so — do not invent a folder.
+- Never create `/context/`. ADR 0001 §2b retired it: "Is this context?" is true of almost every file, so the folder collects everything and creates the problem the ADR solves.
+- Never create an empty folder.
+- Never `git add` before `.gitignore` exists.
+- Never give `PLAN.md` a fourth section, an active-task block, or a checkbox. Three sections, nothing else — `project-resume` treats anything more as a legacy format and offers to migrate it.
 
 ---
 
@@ -269,20 +286,20 @@ Do not suggest a specific next step or tool. The user decides what comes next.
 
 This skill is designed to be workflow-agnostic. The files it creates are plain markdown — readable and writable by any tool or process.
 
-### Conductor
+### Conductor (deprecated 2026-07-12)
 
-If the project uses the `/conductor` PM OS workflow, Conductor reads and writes these files as its state surface:
+Conductor was retired to `_deprecated/` — it targeted the retired PROJECT-TRACKER convention. If an old project contains a `<!-- CONDUCTOR STATE -->` block in CLAUDE.md or a `context/PROJECT-TRACKER.md`, treat both as legacy: fold open items into root `PLAN.md`, archive the tracker.
 
-- **`CLAUDE.md`** — Conductor reads the project context on every session resume. It writes a `<!-- CONDUCTOR STATE -->` block (phase, outcome, design contract, open risks) inside HTML comment markers.
-- **`/context/PROJECT-TRACKER.md`** — Conductor appends staging tables, session summaries, and phase completion notes. These additions are additive — they do not replace the skeleton created here.
-
-Resume a Conductor session with: `/conductor from:[phase]`
+`project-handoff` was retired alongside it, then **rewritten to v3.0.0 on 2026-08-27** and is live again: it writes the session record to `sessions/` and replaces root `HANDOFF.md`. It is the counterpart to this skill — `project-setup` opens a project, `project-handoff` closes a session or milestone in it.
 
 ---
 
 ## Gotchas
 
 <!-- Add a line here each time this skill produces the wrong output or misses something important. Fill from real failures, not hypotheses. -->
+
+- 2026-08-27: v3.0.0 still scaffolded `/context/`, which ADR 0001 §2b had already retired. The ADR listed this as open point #1 — "riskantester offener Punkt" — because two structures were in circulation at once: this skill's and `repo-organiser`'s. v3.1.0 removes `/context/` and points at the ADR instead of restating a structure. If a future version needs a new folder, change the ADR first, then this file.
+- The v2.x PROJECT-TRACKER scaffold rotted into an append-only changelog on Diptychon (2026-07-12): open decisions became unfindable and had to be reconstructed by an agent. Root cause: the doc had no deletion moment and served two jobs (changelog + open items). Fix: v3.0.0 scaffolds root `PLAN.md` with a deletion moment per section; outcomes close in issues/ADRs/commits. See Diptychon `context/transferable-learnings.md` §24 + §26.
 
 ---
 

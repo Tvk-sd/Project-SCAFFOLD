@@ -1,0 +1,26 @@
+# PLAN
+
+## Roadmap-lite
+<!-- 3–5 lines MAX: current bet + sequence — the why before the what.
+     This is the first thing every future session reads. -->
+The scaffold layer is the product; the writing is how it earns attention. Skills first, then the threads that argue for them.
+
+1. **Skills** — done for now. All three run on ADR 0001, `PLAN.md` + `HANDOFF.md` + `sessions/`.
+2. **Thread 1** — PHILOSOPHY.md Pass 2 (voice). Anchors everything after it.
+3. **Threads 2–4** — positioning, hot take, strategic narrative. Derive from Thread 1.
+
+Governing decision: `~/.claude/docs/adr/0001-kanonische-repo-struktur.md` — one structure, all repos.
+
+## Open — with me
+<!-- Human decisions/actions. Persistent; DELETE each line the moment it's decided/done. -->
+- PHILOSOPHY.md Pass 2 — bring voice: texture in the anchor story, heat in the opposition, self-implication throughout, find the one line too strong to keep. Pass-2 voice work is the human's, not the AI's.
+- Retire `context/PROJECT-TRACKER.md` once its Signal has been carried over. The Signal is yours to move.
+- Push to `github.com/Tvk-sd/Project-SCAFFOLD`. `origin/main` is 4 commits behind; PHILOSOPHY.md, CLAUDE.md and the Substack draft have never left this machine. PHILOSOPHY.md was being held back until Pass 2 — the rest was not, and is unpushed by accident.
+- Decide: rename skills `project-*` → `scaffolding-*`? (More accurate — they describe the scaffold layer, not projects.) Breaks the `/project-*` commands, so it is a real cost.
+
+## Open — with AI
+<!-- Work queue POINTER. If the project has an issue tracker, point at it;
+     otherwise list the next 1–3 tasks here. -->
+Next: Draft Thread 2 — scaffolding as PM "leading with structure" (positioning piece). Blocked on PHILOSOPHY.md Pass 2.
+
+Then: Threads 3 and 4. Then: teach `project-resume` to suggest which skill or pattern fits the next session.
